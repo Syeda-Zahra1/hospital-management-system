@@ -1,0 +1,317 @@
+{% extends "base.html" %}
+
+{% block title %}UI components | HMS Care{% endblock %}
+{% block page_title %}UI components{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">A practical reference for the shared HMS interface</p>{% endblock %}
+
+{% block content %}
+<div class="components-demo">
+  <header class="components-demo__intro">
+    <span class="eyebrow">Design system</span>
+    <h2>Reusable patterns, ready for the workspace.</h2>
+    <p>These examples use the same accessible, responsive components available across HMS pages. The table controls, form validation, toast notifications, and modal are interactive.</p>
+  </header>
+
+  <section class="component-section" aria-labelledby="component-buttons-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-buttons-title">Buttons</h2>
+        <p>Five variants, each shown in small, medium, and large sizes.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">01</span>
+    </div>
+    {% set variants = [('primary', 'Primary'), ('secondary', 'Secondary'), ('outline', 'Outline'), ('success', 'Success'), ('danger', 'Danger')] %}
+    {% set sizes = [('sm', 'Small'), ('md', 'Medium'), ('lg', 'Large')] %}
+    <div class="component-button-grid">
+      {% for variant, label in variants %}
+      <div class="component-button-sample">
+        <span class="component-button-sample__label">{{ label }}</span>
+        <div class="component-button-sample__buttons">
+          {% for size, size_label in sizes %}
+          <button type="button" class="btn btn-{{ variant }} btn-{{ size }}">{{ size_label }}</button>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-cards-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-cards-title">Cards</h2>
+        <p>Flexible surfaces for summaries, actions, and supporting context.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">02</span>
+    </div>
+    <div class="component-card-grid">
+      <article class="component-card">
+        <div class="component-card__top">
+          <span class="component-card__icon"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>
+          <span class="badge info">Today</span>
+        </div>
+        <h3>Appointments</h3>
+        <p>Use a compact card for one key metric and a clear next step.</p>
+        <div class="component-inline-actions"><a class="btn btn-outline btn-sm" href="/appointments">View schedule</a></div>
+      </article>
+      <article class="component-card">
+        <div class="component-card__top">
+          <span class="component-card__icon"><i data-lucide="package-check" aria-hidden="true"></i></span>
+          <span class="badge warning">Attention</span>
+        </div>
+        <h3>Inventory review</h3>
+        <p>Pair a short status with an action without hiding important context.</p>
+        <div class="component-inline-actions"><a class="btn btn-secondary btn-sm" href="/inventory">Open inventory</a></div>
+      </article>
+      <article class="component-card">
+        <div class="component-card__top">
+          <span class="component-card__icon"><i data-lucide="clipboard-check" aria-hidden="true"></i></span>
+          <span class="badge success">Ready</span>
+        </div>
+        <h3>Workflow complete</h3>
+        <p>Use a success state to confirm progress and orient the next action.</p>
+        <div class="component-inline-actions"><button class="btn btn-success btn-sm" type="button" data-toast-demo="success">Show confirmation</button></div>
+      </article>
+    </div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-badges-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-badges-title">Badges</h2>
+        <p>Small labels communicate status without relying on color alone.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">03</span>
+    </div>
+    <div class="component-badge-row" aria-label="Badge variants">
+      <span class="badge success">Completed</span>
+      <span class="badge warning">Pending</span>
+      <span class="badge danger">Requires review</span>
+      <span class="badge info">In progress</span>
+      <span class="badge neutral">Unassigned</span>
+    </div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-table-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-table-title">Searchable, sortable table</h2>
+        <p>Search across rows, sort columns, and page through the example team directory.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">04</span>
+    </div>
+    <div class="component-table-toolbar">
+      <label class="component-search">
+        <i data-lucide="search" aria-hidden="true"></i>
+        <span class="visually-hidden">Search team members</span>
+        <input id="componentTableSearch" type="search" placeholder="Search team members…" autocomplete="off">
+      </label>
+      <label class="component-page-size">
+        Rows
+        <select id="componentPageSize" aria-label="Rows per page">
+          <option value="5" selected>5</option>
+          <option value="10">10</option>
+        </select>
+        per page
+      </label>
+    </div>
+    <div class="component-table-wrap" id="componentTableWrap">
+      <table class="component-table" id="componentTable">
+        <caption class="visually-hidden">Sample hospital team directory with sortable columns</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-sort-key="name" aria-sort="none"><button class="component-table__sort" type="button" data-sort-key="name">Name <i data-lucide="arrow-up-down" aria-hidden="true"></i></button></th>
+            <th scope="col" data-sort-key="department" aria-sort="none"><button class="component-table__sort" type="button" data-sort-key="department">Department <i data-lucide="arrow-up-down" aria-hidden="true"></i></button></th>
+            <th scope="col" data-sort-key="role" aria-sort="none"><button class="component-table__sort" type="button" data-sort-key="role">Role <i data-lucide="arrow-up-down" aria-hidden="true"></i></button></th>
+            <th scope="col" data-sort-key="status" aria-sort="none"><button class="component-table__sort" type="button" data-sort-key="status">Status <i data-lucide="arrow-up-down" aria-hidden="true"></i></button></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td data-sort-value="Amina Farooq"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">AF</span>Amina Farooq</span></td>
+            <td data-sort-value="Cardiology">Cardiology</td>
+            <td data-sort-value="Doctor">Doctor</td>
+            <td data-sort-value="Active"><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Bilal Hussain"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">BH</span>Bilal Hussain</span></td>
+            <td data-sort-value="Laboratory">Laboratory</td>
+            <td data-sort-value="Lab technician">Lab technician</td>
+            <td data-sort-value="Active"><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Hira Malik"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">HM</span>Hira Malik</span></td>
+            <td data-sort-value="Pharmacy">Pharmacy</td>
+            <td data-sort-value="Pharmacist">Pharmacist</td>
+            <td data-sort-value="On leave"><span class="badge warning">On leave</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Omar Siddiqui"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">OS</span>Omar Siddiqui</span></td>
+            <td data-sort-value="Reception">Reception</td>
+            <td data-sort-value="Receptionist">Receptionist</td>
+            <td data-sort-value="Active"><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Sara Javed"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">SJ</span>Sara Javed</span></td>
+            <td data-sort-value="Nursing">Nursing</td>
+            <td data-sort-value="Nurse">Nurse</td>
+            <td data-sort-value="Training"><span class="badge info">Training</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Usman Raza"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">UR</span>Usman Raza</span></td>
+            <td data-sort-value="Finance">Finance</td>
+            <td data-sort-value="Accountant">Accountant</td>
+            <td data-sort-value="Active"><span class="badge success">Active</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Zara Qureshi"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">ZQ</span>Zara Qureshi</span></td>
+            <td data-sort-value="Human resources">Human resources</td>
+            <td data-sort-value="HR manager">HR manager</td>
+            <td data-sort-value="Requires review"><span class="badge danger">Requires review</span></td>
+          </tr>
+          <tr>
+            <td data-sort-value="Zain Ahmed"><span class="component-table__person"><span class="component-avatar" aria-hidden="true">ZA</span>Zain Ahmed</span></td>
+            <td data-sort-value="Procurement">Procurement</td>
+            <td data-sort-value="Procurement officer">Procurement officer</td>
+            <td data-sort-value="Active"><span class="badge success">Active</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="component-empty-state" id="componentTableEmpty" role="status" hidden>
+      <i data-lucide="search-x" aria-hidden="true"></i>
+      <strong>No team members found</strong>
+      <span>Try another search term or clear the search.</span>
+    </div>
+    <div class="component-pagination">
+      <span id="componentTableSummary" aria-live="polite">Showing 1–5 of 8 team members</span>
+      <div class="component-pagination__actions">
+        <button type="button" data-page-prev aria-label="Previous page">Previous</button>
+        <button type="button" data-page-next aria-label="Next page">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-forms-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-forms-title">Forms and validation</h2>
+        <p>Labels, helper text, required fields, and success/error states.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">05</span>
+    </div>
+    <div class="component-form-layout">
+      <form class="component-form" id="componentDemoForm">
+        <div class="component-form__field">
+          <label for="componentName">Display name <span aria-hidden="true">*</span></label>
+          <input class="component-input" id="componentName" name="display_name" type="text" minlength="2" required data-validation-field aria-describedby="componentNameHint">
+          <span class="component-field-hint" id="componentNameHint">Enter at least two characters.</span>
+        </div>
+        <div class="component-form__field">
+          <label for="componentEmail">Work email <span aria-hidden="true">*</span></label>
+          <input class="component-input" id="componentEmail" name="email" type="email" placeholder="name@example.com" required data-validation-field aria-describedby="componentEmailHint">
+          <span class="component-field-hint" id="componentEmailHint">Use a valid email address format.</span>
+        </div>
+        <div class="component-form__field">
+          <label for="componentDepartment">Department <span aria-hidden="true">*</span></label>
+          <select class="component-select" id="componentDepartment" name="department" required>
+            <option value="">Choose a department</option>
+            <option>Administration</option>
+            <option>Cardiology</option>
+            <option>Laboratory</option>
+            <option>Pharmacy</option>
+          </select>
+        </div>
+        <div class="component-form__field">
+          <label for="componentNote">Note</label>
+          <textarea class="component-textarea" id="componentNote" name="note" maxlength="250" placeholder="Optional context…"></textarea>
+          <span class="component-field-hint">Optional, up to 250 characters.</span>
+        </div>
+        <div class="component-inline-actions">
+          <button class="btn btn-primary" type="submit">Validate example</button>
+          <button class="btn btn-secondary" type="reset">Reset</button>
+        </div>
+      </form>
+      <aside class="component-validation-examples" aria-label="Validation state examples">
+        <h3>Validation states</h3>
+        <p>Example fields for success and error feedback.</p>
+        <div class="component-form__field">
+          <label for="validExample">Valid input</label>
+          <input class="component-input is-valid" id="validExample" value="Amina Farooq" readonly aria-invalid="false">
+          <span class="component-field-hint is-success">Looks good.</span>
+        </div>
+        <div class="component-form__field">
+          <label for="invalidExample">Invalid input</label>
+          <input class="component-input is-invalid" id="invalidExample" value="not-an-email" readonly aria-invalid="true" aria-describedby="invalidExampleHint">
+          <span class="component-field-hint is-error" id="invalidExampleHint">Enter a valid email address.</span>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-overlays-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-overlays-title">Modals and toasts</h2>
+        <p>Use focused dialogs for decisions and brief notifications for feedback.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">06</span>
+    </div>
+    <div class="component-inline-actions">
+      <button class="btn btn-primary" type="button" data-modal-open="#componentPreviewModal">Open modal example</button>
+      <button class="btn btn-outline" type="button" data-toast-demo="info">Show info toast</button>
+      <button class="btn btn-danger" type="button" data-toast-demo="error">Show error toast</button>
+    </div>
+    <div class="component-toast-region" id="componentToastRegion" aria-live="polite" aria-relevant="additions"></div>
+  </section>
+
+  <section class="component-section" aria-labelledby="component-loading-title">
+    <div class="component-section__heading">
+      <div>
+        <h2 id="component-loading-title">Skeletons and spinners</h2>
+        <p>Communicate loading progress while content is being prepared.</p>
+      </div>
+      <span class="component-index" aria-hidden="true">07</span>
+    </div>
+    <div class="component-card-grid">
+      <article class="component-card" aria-label="Skeleton card loading preview">
+        <div class="component-loading-row">
+          <span class="component-skeleton component-skeleton--avatar" aria-hidden="true"></span>
+          <span class="component-skeleton component-skeleton--title" aria-hidden="true"></span>
+        </div>
+        <span class="component-skeleton component-skeleton--text" aria-hidden="true"></span>
+        <span class="component-skeleton component-skeleton--text" aria-hidden="true"></span>
+        <span class="component-skeleton component-skeleton--text-short" aria-hidden="true"></span>
+        <span class="visually-hidden" role="status">Example content is loading.</span>
+      </article>
+      <article class="component-card">
+        <h3>Progress indicators</h3>
+        <div class="component-loading-row"><span class="component-spinner component-spinner--sm" aria-hidden="true"></span><span class="component-loading-label">Loading small…</span></div>
+        <div class="component-loading-row"><span class="component-spinner" aria-hidden="true"></span><span class="component-loading-label">Loading…</span></div>
+        <div class="component-loading-row"><span class="component-spinner component-spinner--lg" aria-hidden="true"></span><span class="component-loading-label">Preparing results…</span></div>
+      </article>
+    </div>
+  </section>
+</div>
+
+<div class="modal-backdrop" id="componentPreviewModal" data-modal hidden>
+  <section class="component-modal" role="dialog" aria-modal="true" aria-labelledby="componentModalTitle" aria-describedby="componentModalDescription">
+    <div class="modal-card__head">
+      <div>
+        <span class="eyebrow">Modal example</span>
+        <h2 id="componentModalTitle">Confirm this action</h2>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close modal" data-modal-close><i data-lucide="x" aria-hidden="true"></i></button>
+    </div>
+    <p id="componentModalDescription">A dialog keeps the current context in place while asking the user to review a choice.</p>
+    <div class="component-modal__actions">
+      <button class="btn btn-secondary" type="button" data-modal-close>Cancel</button>
+      <button class="btn btn-primary" type="button" data-modal-close>Got it</button>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/components-demo.js') }}" defer></script>
+{% endblock %}

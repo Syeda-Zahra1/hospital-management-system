@@ -1,0 +1,232 @@
+:root[data-theme='dark'] body.app-body {
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] body.app-body.error-body {
+  background:
+    radial-gradient(circle at 50% 40%, var(--color-secondary-subtle), transparent 30rem),
+    var(--color-background);
+}
+
+:root[data-theme='dark'] .app-body :is(
+  .panel, .form-card, .table-card, .activity-feed, .summary-card, .room-card,
+  .prescription-card, .auth-card, .modal-card, .confirm-dialog
+) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .app-body :is(
+  input:not([type='checkbox']):not([type='radio']),
+  select, textarea, .filter-field, .table-action input, .table-action select
+) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .app-body :is(input, select, textarea)::placeholder {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .app-body :is(.search-box input, .form-group input, .form-group select, .form-group textarea):focus {
+  border-color: var(--color-secondary);
+  box-shadow: var(--shadow-focus);
+}
+
+:root[data-theme='dark'] .app-body :is(thead th, .table-header, .table-head) {
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .app-body tbody tr:hover {
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
+}
+
+:root[data-theme='dark'] .app-body :is(.icon-btn-link, .modal-close, .delete-btn) {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .app-body .delete-btn {
+  color: var(--color-danger);
+}
+
+:root[data-theme='dark'] .app-body :is(.flash-success, .flash-error, .flash-info) {
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .app-body .flash-success {
+  background: var(--color-success-subtle);
+  color: var(--color-success);
+}
+
+:root[data-theme='dark'] .app-body .flash-error {
+  background: var(--color-danger-subtle);
+  color: var(--color-danger);
+}
+
+:root[data-theme='dark'] .app-body .flash-info {
+  background: var(--color-secondary-subtle);
+  color: var(--color-secondary);
+}
+
+:root[data-theme='dark'] .app-body .auth-page {
+  background: linear-gradient(135deg, #10243d, #0b1220);
+}
+
+:root[data-theme='dark'] .app-body .auth-shell {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-xl);
+}
+
+:root[data-theme='dark'] .app-body .auth-card {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .app-body .auth-card :is(h2, p, label) {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .app-body .auth-card .auth-card__subtitle,
+:root[data-theme='dark'] .app-body .auth-card .auth-links {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .app-body .form-field :is(input, select) {
+  border-color: var(--color-border);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .app-body .form-field :is(input, select)::placeholder {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .app-body .demo-box__notice {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .landing-page {
+  --landing-ink: #e2e8f0;
+  --landing-muted: #a7b5c8;
+  --landing-line: #29374d;
+  --landing-blue: #93c5fd;
+  background: var(--color-background);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .landing-page :is(.landing-header, .landing-stats) {
+  border-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .landing-page :is(.landing-nav > a, .landing-signin, .technology-mark) {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .landing-page .landing-hero__visual::before {
+  background: linear-gradient(145deg, #111c2e, #14243a 54%, #102b40);
+}
+
+:root[data-theme='dark'] .landing-page :is(
+  .mock-dashboard, .mock-kpi, .mock-chart, .mock-occupancy, .hero-float-card,
+  .feature-card, .demo-account-card, .demo-roles > span, .demo-disabled,
+  .workflow-step__icon, .technology-mark > span
+) {
+  border-color: var(--color-border);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .landing-page :is(
+  .mock-dashboard__topbar, .mock-kpi__line, .mock-chart__grid, .workflow-step:not(:last-child)::after
+) {
+  border-color: var(--color-border);
+  background-color: var(--color-border);
+}
+
+:root[data-theme='dark'] .landing-page :is(
+  .mock-dashboard__title strong, .mock-dashboard__welcome strong, .mock-kpi > strong,
+  .mock-chart__heading strong, .mock-donut strong, .hero-float-card strong,
+  .feature-card h3, .demo-account-card h3, .demo-disabled strong,
+  .workflow-step h3, .landing-stats__intro strong
+) {
+  color: var(--color-text);
+}
+
+:root[data-theme='dark'] .landing-page :is(
+  .mock-dashboard__title small, .mock-dashboard__welcome small, .mock-kpi > small,
+  .mock-chart__heading > span, .mock-chart__months, .mock-donut small,
+  .mock-occupancy__key, .hero-float-card small, .feature-card p,
+  .demo-account-card label, .demo-account-card code, .demo-roles > span,
+  .demo-disabled small, .workflow-step p, .landing-footer__column a
+) {
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .landing-page .mock-dashboard__date,
+:root[data-theme='dark'] .landing-page .demo-account-card code {
+  border-color: var(--color-border);
+  background: var(--color-background);
+  color: var(--color-text-muted);
+}
+
+:root[data-theme='dark'] .landing-page .mock-donut::before {
+  background: var(--color-surface-raised);
+}
+
+:root[data-theme='dark'] .landing-page .workflow-section,
+:root[data-theme='dark'] .landing-page .landing-footer {
+  background: #101b2d;
+}
+
+:root[data-theme='dark'] .landing-page .demo-security-note {
+  color: #fbbf24;
+}
+
+:root[data-theme='dark'] .landing-page .landing-cta {
+  background: linear-gradient(115deg, #10243d, #1e3a8a 72%, #244aa2);
+}
+
+:root[data-theme='dark'] .landing-page .landing-button--outline {
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-primary);
+}
+
+.public-theme-toggle {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 90;
+  display: grid;
+  width: 46px;
+  height: 46px;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  cursor: pointer;
+  transition: transform var(--transition-fast), background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.public-theme-toggle:hover {
+  transform: translateY(-2px);
+}
+
+.public-theme-toggle svg {
+  width: 19px;
+  height: 19px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-theme-toggle {
+    transition: none;
+  }
+}

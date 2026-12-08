@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+
+{% block title %}Admin dashboard | HMS Care{% endblock %}
+{% block page_title %}Admin dashboard{% endblock %}
+{% block page_subtitle %}<p class="page-subtitle">A live view of appointments, patient care, and hospital operations</p>{% endblock %}
+
+{% block head_extra %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard" data-dashboard-data='{{ chart_data | tojson }}'>
+  <section class="dashboard-welcome" aria-label="Dashboard overview">
+    <div>
+      <span class="dashboard-eyebrow"><span class="status-pulse" aria-hidden="true"></span> Hospital operations</span>
+      <h2>Good care starts with a clear picture.</h2>
+      <p>Track this month's activity and take action across your hospital.</p>
+    </div>
+    <div class="dashboard-quick-actions" aria-label="Quick actions">
+      <a class="dashboard-action dashboard-action--primary" href="/patients">
+        <i data-lucide="user-round-plus" aria-hidden="true"></i><span>Register patient</span>
+      </a>
+      <a class="dashboard-action" href="/appointments">
+        <i data-lucide="calendar-plus" aria-hidden="true"></i><span>Schedule visit</span>
+      </a>
+      <a class="dashboard-action dashboard-action--icon" href="/lab" aria-label="Open laboratory">
+        <i data-lucide="flask-conical" aria-hidden="true"></i>
+      </a>
+    </div>
+  </section>
+
+  <section class="dashboard-kpis" aria-label="This month's key performance indicators">
+    <a class="kpi-card kpi-card--blue" href="/appointments" aria-label="Appointments this month: {{ kpis.appointments.value }}">
+      <span class="kpi-card__top">
+        <span class="kpi-card__icon"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span>
+        <span class="kpi-card__trend kpi-card__trend--{{ kpis.appointments.trend.direction }}">
+          <i data-lucide="{{ 'trending-up' if kpis.appointments.trend.direction == 'up' else 'trending-down' if kpis.appointments.trend.direction == 'down' else 'minus' }}" aria-hidden="true"></i>
+          {{ kpis.appointments.trend.label }}
+        </span>
+      </span>
+      <span class="kpi-card__value" data-count-up data-count-value="{{ kpis.appointments.value }}">{{ "{:,}".format(kpis.appointments.value) }}</span>
+      <span class="kpi-card__label">Appointments this month</span>
+      <span class="kpi-card__foot">Compared with last month <i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+    </a>
+
+    <a class="kpi-card kpi-card--green" href="/patients" aria-label="New patients this month: {{ kpis.patients.value }}">
+      <span class="kpi-card__top">
+        <span class="kpi-card__icon"><i data-lucide="users-round" aria-hidden="true"></i></span>
+        <span class="kpi-card__trend kpi-card__trend--{{ kpis.patients.trend.direction }}">
+          <i data-lucide="{{ 'trending-up' if kpis.patients.trend.direction == 'up' else 'trending-down' if kpis.patients.trend.direction == 'down' else 'minus' }}" aria-hidden="true"></i>
+          {{ kpis.patients.trend.label }}
+        </span>
+      </span>
+      <span class="kpi-card__value" data-count-up data-count-value="{{ kpis.patients.value }}">{{ "{:,}".format(kpis.patients.value) }}</span>
+      <span class="kpi-card__label">New patients this month</span>
+      <span class="kpi-card__foot">Compared with last month <i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+    </a>
+
+    <a class="kpi-card kpi-card--amber" href="/lab" aria-label="Lab tests this month: {{ kpis.lab_tests.value }}">
+      <span class="kpi-card__top">
+        <span class="kpi-card__icon"><i data-lucide="test-tubes" aria-hidden="true"></i></span>
+        <span class="kpi-card__trend kpi-card__trend--{{ kpis.lab_tests.trend.direction }}">
+          <i data-lucide="{{ 'trending-up' if kpis.lab_tests.trend.direction == 'up' else 'trending-down' if kpis.lab_tests.trend.direction == 'down' else 'minus' }}" aria-hidden="true"></i>
+          {{ kpis.lab_tests.trend.label }}
+        </span>
+      </span>
+      <span class="kpi-card__value" data-count-up data-count-value="{{ kpis.lab_tests.value }}">{{ "{:,}".format(kpis.lab_tests.value) }}</span>
+      <span class="kpi-card__label">Lab tests this month</span>
+      <span class="kpi-card__foot">Compared with last month <i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+    </a>
+
+    <a class="kpi-card kpi-card--navy" href="/billing" aria-label="Collected revenue this month: Rs. {{ kpis.revenue.value }}">
+      <span class="kpi-card__top">
+        <span class="kpi-card__icon"><i data-lucide="banknote" aria-hidden="true"></i></span>
+        <span class="kpi-card__trend kpi-card__trend--{{ kpis.revenue.trend.direction }}">
+          <i data-lucide="{{ 'trending-up' if kpis.revenue.trend.direction == 'up' else 'trending-down' if kpis.revenue.trend.direction == 'down' else 'minus' }}" aria-hidden="true"></i>
+          {{ kpis.revenue.trend.label }}
+        </span>
+      </span>
+      <span class="kpi-card__value kpi-card__value--currency" data-count-up data-count-value="{{ kpis.revenue.value }}" data-count-currency>Rs. {{ "{:,.0f}".format(kpis.revenue.value) }}</span>
+      <span class="kpi-card__label">Collected revenue this month</span>
+      <span class="kpi-card__foot">Paid invoices only <i data-lucide="arrow-up-right" aria-hidden="true"></i></span>
+    </a>
+  </section>
+
+  <section class="dashboard-charts" aria-label="Hospital activity charts">
+    <article class="dashboard-panel chart-panel">
+      <div class="dashboard-panel__heading">
+        <div>
+          <span class="dashboard-section-kicker">Patient care</span>
+          <h2>Patient visits</h2>
+          <p>Recorded visits over the last six months</p>
+        </div>
+        <span class="dashboard-panel__icon"><i data-lucide="chart-no-axes-combined" aria-hidden="true"></i></span>
+      </div>
+      <div class="dashboard-chart">
+        <canvas id="patient-visits-chart" role="img" aria-label="Line chart of recorded patient visits over the last six months"></canvas>
+      </div>
+      <p class="chart-error" data-chart-error role="status" hidden>Charts could not be loaded. Please refresh the page to try again.</p>
+    </article>
+
+    <article class="dashboard-panel occupancy-panel">
+      <div class="dashboard-panel__heading">
+        <div>
+          <span class="dashboard-section-kicker">Capacity</span>
+          <h2>Bed occupancy</h2>
+          <p>Current room status</p>
+        </div>
+        <span class="dashboard-panel__icon dashboard-panel__icon--green"><i data-lucide="bed-double" aria-hidden="true"></i></span>
+      </div>
+      <div class="occupancy-content">
+        <div class="occupancy-chart">
+          <canvas id="bed-occupancy-chart" role="img" aria-label="Doughnut chart of occupied, available, and other room statuses"></canvas>
+          <div class="occupancy-total">
+            <strong data-room-total>{{ "{:,}".format(room_data.occupied + room_data.available + room_data.other) }}</strong>
+            <span>rooms</span>
+          </div>
+        </div>
+        <div class="occupancy-legend" aria-label="Room status breakdown">
+          <div><span class="legend-dot legend-dot--occupied"></span><span>Occupied</span><strong>{{ room_data.occupied }}</strong></div>
+          <div><span class="legend-dot legend-dot--available"></span><span>Available</span><strong>{{ room_data.available }}</strong></div>
+          {% if room_data.other %}
+          <div><span class="legend-dot legend-dot--other"></span><span>Other status</span><strong>{{ room_data.other }}</strong></div>
+          {% endif %}
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <section class="dashboard-lower-grid" aria-label="Recent activity and stock alerts">
+    <article class="dashboard-panel activity-panel">
+      <div class="dashboard-panel__heading">
+        <div>
+          <span class="dashboard-section-kicker">What's happening</span>
+          <h2>Recent activity</h2>
+        </div>
+        <a class="dashboard-text-link" href="/admin/logs">View audit trail <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </div>
+      {% if activity_data %}
+      <ol class="activity-feed">
+        {% for event in activity_data %}
+        <li class="activity-feed__item">
+          <span class="activity-feed__marker" aria-hidden="true"><i data-lucide="activity"></i></span>
+          <div class="activity-feed__body">
+            <p><strong>{{ event.username }}</strong> {{ event.action }}</p>
+            <time datetime="{{ event.occurred_at.isoformat() }}">{{ event.occurred_at.strftime('%d %b %Y, %I:%M %p') }}</time>
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+      {% else %}
+      <div class="dashboard-empty">
+        <span class="dashboard-empty__icon"><i data-lucide="inbox" aria-hidden="true"></i></span>
+        <strong>No recent activity</strong>
+        <span>System events will appear here as your team works.</span>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="dashboard-panel stock-panel">
+      <div class="dashboard-panel__heading">
+        <div>
+          <span class="dashboard-section-kicker">Pharmacy & supplies</span>
+          <h2>Stock alerts</h2>
+          <p>Medicines below their reorder level</p>
+        </div>
+        <a class="dashboard-panel__icon dashboard-panel__icon--amber" href="/inventory" aria-label="Open medicine inventory">
+          <i data-lucide="package-search" aria-hidden="true"></i>
+        </a>
+      </div>
+      {% if low_stock_data %}
+      <ul class="stock-alert-list">
+        {% for medicine in low_stock_data %}
+        <li class="stock-alert">
+          <span class="stock-alert__icon"><i data-lucide="pill" aria-hidden="true"></i></span>
+          <span class="stock-alert__details">
+            <strong>{{ medicine.medicine_name }}</strong>
+            <small>Reorder at {{ medicine.reorder_level }}</small>
+          </span>
+          <span class="stock-alert__quantity">{{ medicine.quantity }} left</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <div class="dashboard-empty dashboard-empty--compact">
+        <span class="dashboard-empty__icon dashboard-empty__icon--green"><i data-lucide="circle-check" aria-hidden="true"></i></span>
+        <strong>Stock levels look good</strong>
+        <span>No medicines are below their reorder threshold.</span>
+      </div>
+      {% endif %}
+      <a class="dashboard-panel__footer-link" href="/inventory">Manage inventory <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+    </article>
+  </section>
+</div>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>
+{% endblock %}

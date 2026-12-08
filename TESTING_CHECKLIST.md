@@ -6,14 +6,14 @@ Run these checks in a local or staging environment with a test Groq key only. Ne
 
 1. Remove `GROQ_API_KEY` and restart the app. Confirm it starts, logs that the chatbot is disabled, and the widget is absent.
 2. With no key, POST a valid message to `/api/chat` as an authorized test user. Confirm HTTP 503 and a safe JSON error.
-3. Configure a test key and restart. Confirm the widget appears for an admin.
-4. Confirm the widget appears for a receptionist and does not appear for a doctor, pharmacist, lab technician, patient, or signed-out visitor.
+3. Configure a test key and restart. Confirm the widget appears for staff roles.
+4. Confirm the widget appears for admin, doctor, receptionist, pharmacist, lab technician, accountant, branch manager, HR manager, and procurement officer accounts. Confirm it does not appear for patients or signed-out visitors.
 
 ## Access and request validation
 
 5. POST without a session cookie. Confirm HTTP 401 JSON, not a login-page redirect.
-6. POST as an authenticated non-admin/non-receptionist. Confirm HTTP 403 JSON.
-7. POST as an admin and receptionist with an invalid/missing CSRF token. Confirm HTTP 400 JSON and no model call.
+6. POST as an authenticated patient. Confirm HTTP 403 JSON.
+7. POST as staff with an invalid/missing CSRF token. Confirm HTTP 400 JSON and no model call.
 8. POST valid JSON with no `message`, a non-string message, or malformed JSON. Confirm HTTP 400 and no model call.
 9. POST with a non-JSON content type. Confirm HTTP 415.
 10. POST an empty or whitespace-only message. Confirm HTTP 400.

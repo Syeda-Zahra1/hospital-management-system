@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HMS Care{% endblock %}</title>
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('hms-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = savedTheme === 'dark' || (!savedTheme && prefersDark) ? 'dark' : 'light';
+    })();
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/error-pages.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark-mode.css') }}">
+</head>
+<body class="app-body error-body">
+  <header class="error-header">
+    <a class="error-brand" href="{{ url_for('index') }}" aria-label="HMS Care home">
+      <span class="error-brand__mark"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+      <span>HMS Care</span>
+    </a>
+    <div class="error-header__actions">
+      <button class="error-theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false" data-theme-toggle>
+        <i data-lucide="moon" aria-hidden="true"></i>
+      </button>
+      {% if not session.get('user_id') %}<a class="error-signin" href="{{ url_for('login') }}">Sign in</a>{% endif %}
+    </div>
+  </header>
+  <main class="error-stage">
+    <section class="error-card" aria-labelledby="error-title">
+      <div class="error-illustration" aria-hidden="true">
+        <span class="error-illustration__halo"></span>
+        <span class="error-illustration__icon"><i data-lucide="{% block error_icon %}heart-pulse{% endblock %}"></i></span>
+        <span class="error-illustration__code">{% block error_code %}000{% endblock %}</span>
+      </div>
+      <p class="error-card__eyebrow">{% block error_label %}HMS Care{% endblock %}</p>
+      <h1 id="error-title">{% block error_title %}Something happened{% endblock %}</h1>
+      <p class="error-card__message">{% block error_message %}Please try again.{% endblock %}</p>
+      <div class="error-card__actions">
+        <a class="btn btn-primary" href="{{ url_for('index') }}">Return to HMS</a>
+        {% if not session.get('user_id') %}<a class="btn btn-secondary" href="{{ url_for('login') }}">Sign in</a>{% endif %}
+      </div>
+      <p class="error-card__help">{% block error_help %}If this keeps happening, contact your system administrator.{% endblock %}</p>
+    </section>
+  </main>
+  <script src="{{ url_for('static', filename='js/layout.js') }}" defer></script>
+</body>
+</html>

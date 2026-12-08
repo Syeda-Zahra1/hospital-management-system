@@ -2,7 +2,7 @@
 
 ## Scope and access
 
-The assistant is available only to signed-in `admin` and `receptionist` users. The server independently checks those roles on every `/api/chat` request; hiding the widget is not an authorization control. The route is POST-only, requires JSON, validates a non-empty message of at most 500 characters, and remains protected by Flask-WTF CSRF. Do not exempt this route from CSRF protection.
+The assistant is available only to signed-in staff with one of these roles: `admin`, `doctor`, `receptionist`, `pharmacist`, `labtech`, `accountant`, `branch_manager`, `hr_manager`, or `procurement_officer`. Patient accounts are excluded. The server independently checks those roles on every `/api/chat` request; hiding the widget is not an authorization control. The route is POST-only, requires JSON, validates a non-empty message of at most 500 characters, and remains protected by Flask-WTF CSRF. Do not exempt this route from CSRF protection.
 
 The assistant is workflow help only. It has no database connection, tool calls, or conversation history. It receives a static HMS knowledge base and one user message. The model instruction prohibits medical advice, patient-specific responses, data changes, SQL, and unrelated topics. Prompt instructions are not a security boundary by themselves; do not grant the model access to records or actions.
 

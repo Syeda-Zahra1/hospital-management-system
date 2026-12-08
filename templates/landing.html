@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}HMS Care | Care, connected{% endblock %}
+
+{% block head_extra %}
+<meta name="description" content="A connected hospital workspace for patient records, appointments, clinical workflows, diagnostics, pharmacy, and operations.">
+<link rel="stylesheet" href="{{ url_for('static', filename='css/landing.css') }}">
+{% endblock %}
+
+{% block auth_content %}
+<main class="landing-page">
+  <header class="landing-header">
+    <a class="landing-brand" href="/" aria-label="HMS Care home">
+      <span class="landing-brand__mark"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+      <span>HMS <strong>Care</strong></span>
+    </a>
+    <button class="landing-menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="landing-nav" data-landing-menu>
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="landing-nav" id="landing-nav" aria-label="Main navigation">
+      <a href="#features">Platform</a>
+      <a href="#workflow">How it works</a>
+      <a href="#technology">Technology</a>
+      <a class="landing-nav__mobile-signin" href="/login">Sign in</a>
+    </nav>
+    <div class="landing-header__actions">
+      <a class="landing-signin" href="/login">Sign in</a>
+      <a class="landing-button landing-button--small" href="/register">Patient portal <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+    </div>
+  </header>
+
+  <section class="landing-hero">
+    <div class="landing-hero__copy">
+      <span class="landing-eyebrow"><span class="landing-eyebrow__dot"></span> One connected care workspace</span>
+      <h1>Better organized care.<br><span>More room to focus.</span></h1>
+      <p>Bring patient information, appointments, clinical records, diagnostics, pharmacy, and hospital operations into one clear workspace.</p>
+      <div class="landing-hero__actions">
+        <a class="landing-button" href="#features">Explore the platform <i data-lucide="arrow-down" aria-hidden="true"></i></a>
+        <a class="landing-button landing-button--outline" href="/login"><i data-lucide="log-in" aria-hidden="true"></i> Sign in to HMS</a>
+      </div>
+      <div class="landing-hero__trust">
+        <span class="landing-avatar-stack" aria-hidden="true">
+          <span>DR</span><span>RN</span><span>PT</span>
+        </span>
+        <span><strong>One team, one workspace</strong><small>Built for coordinated hospital workflows</small></span>
+      </div>
+    </div>
+
+    <div class="landing-hero__visual" aria-label="Illustration of the HMS Care dashboard">
+      <div class="hero-orbit hero-orbit--one"></div>
+      <div class="hero-orbit hero-orbit--two"></div>
+      <div class="hero-float-card hero-float-card--top">
+        <span class="hero-float-card__icon"><i data-lucide="shield-check" aria-hidden="true"></i></span>
+        <span><strong>Role-based workspace</strong><small>Tools matched to each team</small></span>
+        <i class="hero-float-card__check" data-lucide="circle-check" aria-hidden="true"></i>
+      </div>
+      <div class="mock-dashboard">
+        <div class="mock-dashboard__topbar">
+          <span class="mock-brand-mark"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+          <span class="mock-dashboard__title"><strong>Hospital overview</strong><small>Today at a glance</small></span>
+          <span class="mock-dashboard__avatar" aria-label="Care team profile">C</span>
+        </div>
+        <div class="mock-dashboard__welcome">
+          <span><small>CARE OPERATIONS</small><strong>A clearer view of care.</strong></span>
+          <span class="mock-dashboard__date"><i data-lucide="calendar-days" aria-hidden="true"></i> Live overview</span>
+        </div>
+        <div class="mock-kpis">
+          <div class="mock-kpi"><span class="mock-kpi__icon mock-kpi__icon--blue"><i data-lucide="calendar-check-2" aria-hidden="true"></i></span><strong>Appointments</strong><small>Schedule and follow-up</small><span class="mock-kpi__line mock-kpi__line--blue"></span></div>
+          <div class="mock-kpi"><span class="mock-kpi__icon mock-kpi__icon--green"><i data-lucide="users-round" aria-hidden="true"></i></span><strong>Patient records</strong><small>Connected care history</small><span class="mock-kpi__line mock-kpi__line--green"></span></div>
+          <div class="mock-kpi"><span class="mock-kpi__icon mock-kpi__icon--amber"><i data-lucide="flask-conical" aria-hidden="true"></i></span><strong>Diagnostics</strong><small>Tests and results</small><span class="mock-kpi__line mock-kpi__line--amber"></span></div>
+        </div>
+        <div class="mock-dashboard__bottom">
+          <div class="mock-chart">
+            <div class="mock-chart__heading"><strong>Care activity</strong><span>6 months</span></div>
+            <div class="mock-chart__plot" aria-hidden="true">
+              <span class="mock-chart__grid mock-chart__grid--one"></span>
+              <span class="mock-chart__grid mock-chart__grid--two"></span>
+              <svg viewBox="0 0 360 112" preserveAspectRatio="none">
+                <defs><linearGradient id="hero-chart-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#0ea5e9" stop-opacity=".2"></stop><stop offset="100%" stop-color="#0ea5e9" stop-opacity="0"></stop></linearGradient></defs>
+                <path d="M0 85 C28 75 36 83 62 68 S106 75 132 55 S174 66 198 43 S242 58 267 30 S316 42 360 12 V112 H0 Z" fill="url(#hero-chart-fill)"></path>
+                <path d="M0 85 C28 75 36 83 62 68 S106 75 132 55 S174 66 198 43 S242 58 267 30 S316 42 360 12" fill="none" stroke="#0ea5e9" stroke-linecap="round" stroke-width="3"></path>
+              </svg>
+            </div>
+            <div class="mock-chart__months"><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+          </div>
+          <div class="mock-occupancy">
+            <div class="mock-chart__heading"><strong>Room status</strong><i data-lucide="more-horizontal" aria-hidden="true"></i></div>
+            <div class="mock-donut"><span><strong>Care</strong><small>at a glance</small></span></div>
+            <div class="mock-occupancy__key"><span><i></i> Occupied</span><span><i></i> Available</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-float-card hero-float-card--bottom">
+        <span class="hero-float-card__icon hero-float-card__icon--green"><i data-lucide="heart-handshake" aria-hidden="true"></i></span>
+        <span><strong>Care stays connected</strong><small>From registration to follow-up</small></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="landing-stats" aria-label="Platform capabilities">
+    <div class="landing-stats__intro"><span>Designed around your workflow</span><strong>One practical view of the work that matters.</strong></div>
+    <div class="landing-stat"><strong data-counter-value="10" data-counter-suffix="">10</strong><span>Supported team roles</span></div>
+    <div class="landing-stat"><strong data-counter-value="6" data-counter-suffix="">6</strong><span>Months of visit trends</span></div>
+    <div class="landing-stat"><strong data-counter-value="2" data-counter-suffix="">2</strong><span>Operational chart types</span></div>
+    <div class="landing-stat"><strong data-counter-value="4" data-counter-suffix="">4</strong><span>Steps in a care workflow</span></div>
+  </section>
+
+  <section class="landing-section landing-features" id="features">
+    <div class="landing-section__heading">
+      <span class="landing-section__eyebrow">One connected platform</span>
+      <h2>Everyday hospital work,<br><span>made easier to coordinate.</span></h2>
+      <p>Keep essential information close at hand, so teams can spend less time switching tools and more time moving care forward.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card feature-card--blue">
+        <span class="feature-card__icon"><i data-lucide="user-round-search" aria-hidden="true"></i></span>
+        <span class="feature-card__number">01 / PATIENTS</span>
+        <h3>Patient-first records</h3>
+        <p>Keep registration details and care history accessible to authorized members of the team.</p>
+        <a href="/register">Open the patient portal <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="feature-card feature-card--green">
+        <span class="feature-card__icon"><i data-lucide="calendar-clock" aria-hidden="true"></i></span>
+        <span class="feature-card__number">02 / SCHEDULING</span>
+        <h3>Appointments in view</h3>
+        <p>Coordinate visit schedules, review status, and keep the front desk and care team aligned.</p>
+        <a href="/login">Sign in to schedule <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="feature-card feature-card--violet">
+        <span class="feature-card__icon"><i data-lucide="notebook-tabs" aria-hidden="true"></i></span>
+        <span class="feature-card__number">03 / CLINICAL</span>
+        <h3>Continuity of care</h3>
+        <p>Connect medical records and prescriptions with the patient and clinician workflow.</p>
+        <a href="/login">Explore the workspace <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="feature-card feature-card--amber">
+        <span class="feature-card__icon"><i data-lucide="test-tubes" aria-hidden="true"></i></span>
+        <span class="feature-card__number">04 / DIAGNOSTICS</span>
+        <h3>Lab work, organized</h3>
+        <p>Follow test requests and results through a dedicated laboratory workflow.</p>
+        <a href="/login">Explore the workspace <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="feature-card feature-card--rose">
+        <span class="feature-card__icon"><i data-lucide="pill" aria-hidden="true"></i></span>
+        <span class="feature-card__number">05 / PHARMACY</span>
+        <h3>Medicines and stock</h3>
+        <p>Review prescriptions and spot inventory items that need attention.</p>
+        <a href="/login">Explore the workspace <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+      <article class="feature-card feature-card--navy">
+        <span class="feature-card__icon"><i data-lucide="layout-dashboard" aria-hidden="true"></i></span>
+        <span class="feature-card__number">06 / OPERATIONS</span>
+        <h3>Clearer operations</h3>
+        <p>Bring rooms, billing, staff, reporting, and finance workflows into one system.</p>
+        <a href="/login">Explore the workspace <i data-lucide="arrow-up-right" aria-hidden="true"></i></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="workflow-section" id="workflow">
+    <div class="workflow-section__intro">
+      <span class="landing-section__eyebrow">How it works</span>
+      <h2>A connected journey,<br><span>from first visit onward.</span></h2>
+      <p>Give each team a clear next step while keeping the care journey connected.</p>
+      <a class="landing-button" href="/login">Enter the workspace <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <ol class="workflow-steps">
+      <li class="workflow-step">
+        <span class="workflow-step__number">01</span>
+        <span class="workflow-step__icon"><i data-lucide="user-round-plus" aria-hidden="true"></i></span>
+        <div><h3>Register</h3><p>Create a patient profile and keep contact details organized.</p></div>
+      </li>
+      <li class="workflow-step">
+        <span class="workflow-step__number">02</span>
+        <span class="workflow-step__icon"><i data-lucide="calendar-plus" aria-hidden="true"></i></span>
+        <div><h3>Coordinate</h3><p>Schedule a visit and keep the care team informed.</p></div>
+      </li>
+      <li class="workflow-step">
+        <span class="workflow-step__number">03</span>
+        <span class="workflow-step__icon"><i data-lucide="clipboard-plus" aria-hidden="true"></i></span>
+        <div><h3>Document</h3><p>Record the visit, treatment, prescriptions, or tests.</p></div>
+      </li>
+      <li class="workflow-step">
+        <span class="workflow-step__number">04</span>
+        <span class="workflow-step__icon"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+        <div><h3>Continue care</h3><p>Keep follow-up information available to authorized staff.</p></div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="demo-section" id="demo">
+    <div class="landing-section__heading landing-section__heading--center">
+      <span class="landing-section__eyebrow">Take a closer look</span>
+      <h2>Find the right view<br><span>for every role.</span></h2>
+      <p>Role-based access keeps each workspace focused on the work that team member performs.</p>
+    </div>
+    {% if demo_accounts %}
+    <div class="demo-account-grid">
+      {% for account in demo_accounts %}
+      <article class="demo-account-card">
+        <span class="demo-account-card__icon"><i data-lucide="{{ 'shield-check' if account.role == 'Administrator' else 'stethoscope' if account.role == 'Doctor' else 'clipboard-list' if account.role == 'Receptionist' else 'pill' if account.role == 'Pharmacist' else 'flask-conical' }}" aria-hidden="true"></i></span>
+        <h3>{{ account.role }}</h3>
+        <label>Email <code>{{ account.email }}</code></label>
+        <label>Password <code>{{ account.password }}</code></label>
+        <a href="/login">Sign in as {{ account.role }} <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="demo-security-note"><i data-lucide="triangle-alert" aria-hidden="true"></i> Test credentials are visible only in an explicitly enabled local/test environment. Do not use these accounts in production.</p>
+    {% else %}
+    <div class="demo-roles" aria-label="Available team workspaces">
+      <span><i data-lucide="shield-check" aria-hidden="true"></i> Administrator</span>
+      <span><i data-lucide="stethoscope" aria-hidden="true"></i> Doctor</span>
+      <span><i data-lucide="clipboard-list" aria-hidden="true"></i> Receptionist</span>
+      <span><i data-lucide="pill" aria-hidden="true"></i> Pharmacist</span>
+      <span><i data-lucide="flask-conical" aria-hidden="true"></i> Lab technician</span>
+    </div>
+    <div class="demo-disabled" role="status">
+      <span class="demo-disabled__icon"><i data-lucide="lock-keyhole" aria-hidden="true"></i></span>
+      <span><strong>Demo credentials are disabled on this deployment.</strong><small>Sign in with an account provided by your hospital administrator.</small></span>
+      <a href="/login">Go to sign in <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+    </div>
+    {% endif %}
+  </section>
+
+  <section class="technology-section" id="technology">
+    <div class="technology-section__intro">
+      <span class="landing-section__eyebrow">Built with trusted tools</span>
+      <h2>A modern stack.<br><span>A focused care experience.</span></h2>
+    </div>
+    <div class="technology-list" aria-label="Technology stack">
+      <div class="technology-mark technology-mark--python"><span>Py</span><strong>Python</strong></div>
+      <div class="technology-mark technology-mark--flask"><span>Fl</span><strong>Flask</strong></div>
+      <div class="technology-mark technology-mark--postgres"><span>Pg</span><strong>PostgreSQL</strong></div>
+      <div class="technology-mark technology-mark--neon"><span>N</span><strong>Neon</strong></div>
+      <div class="technology-mark technology-mark--groq"><span>G</span><strong>Groq</strong></div>
+      <div class="technology-mark technology-mark--vercel"><span>▲</span><strong>Vercel</strong></div>
+    </div>
+  </section>
+
+  <section class="landing-cta">
+    <div class="landing-cta__orb landing-cta__orb--one"></div>
+    <div class="landing-cta__orb landing-cta__orb--two"></div>
+    <div class="landing-cta__content">
+      <span class="landing-eyebrow"><span class="landing-eyebrow__dot"></span> HMS Care workspace</span>
+      <h2>Bring your team’s day<br>into clearer focus.</h2>
+      <p>Sign in to continue to your role-based hospital workspace.</p>
+      <a class="landing-button landing-button--light" href="/login">Sign in to HMS Care <i data-lucide="arrow-right" aria-hidden="true"></i></a>
+    </div>
+    <span class="landing-cta__symbol" aria-hidden="true"><i data-lucide="heart-pulse"></i></span>
+  </section>
+
+  <footer class="landing-footer">
+    <div class="landing-footer__grid">
+      <div class="landing-footer__brand">
+        <a class="landing-brand" href="/" aria-label="HMS Care home">
+          <span class="landing-brand__mark"><i data-lucide="heart-pulse" aria-hidden="true"></i></span>
+          <span>HMS <strong>Care</strong></span>
+        </a>
+        <p>A connected workspace for hospital teams and patient care.</p>
+      </div>
+      <div class="landing-footer__column">
+        <h3>Platform</h3>
+        <a href="#features">Features</a>
+        <a href="#workflow">How it works</a>
+        <a href="#technology">Technology</a>
+      </div>
+      <div class="landing-footer__column">
+        <h3>Workflows</h3>
+        <a href="/login">Patient records</a>
+        <a href="/login">Appointments</a>
+        <a href="/login">Laboratory</a>
+      </div>
+      <div class="landing-footer__column">
+        <h3>Your account</h3>
+        <a href="/login">Staff sign in</a>
+        <a href="/register">Patient registration</a>
+        <a href="/login">Account help</a>
+      </div>
+    </div>
+    <div class="landing-footer__bottom">
+      <span>© HMS Care. Hospital Management System.</span>
+      <span><i data-lucide="shield-check" aria-hidden="true"></i> Access is role-based</span>
+    </div>
+  </footer>
+</main>
+{% endblock %}
+
+{% block page_scripts %}
+<script src="{{ url_for('static', filename='js/landing.js') }}" defer></script>
+{% endblock %}

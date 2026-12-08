@@ -10,6 +10,7 @@ from datetime import date, timedelta
 from functools import wraps
 
 from dotenv import load_dotenv
+from flask_caching import Cache
 from flask import Flask, jsonify, render_template, request, redirect, url_for, flash, session
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from openai import APIError, APIStatusError, OpenAI
@@ -35,6 +36,12 @@ from blueprints.user_mgmt import user_mgmt_bp
 app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY") or secrets.token_hex(32)
 app.permanent_session_lifetime = timedelta(days=30)
+app.config.update(
+    CACHE_TYPE="SimpleCache",
+    CACHE_DEFAULT_TIMEOUT=60,
+    CACHE_THRESHOLD=256,
+)
+cache = Cache(app)
 csrf = CSRFProtect(app)
 
 logger = logging.getLogger("hms.chatbot")
@@ -166,6 +173,21 @@ def handle_csrf_error(error):
     return error.description, 400
 
 
+@app.errorhandler(403)
+def forbidden_page(_error):
+    return render_template("errors/403.html"), _error.code
+
+
+@app.errorhandler(404)
+def not_found_page(_error):
+    return render_template("errors/404.html"), _error.code
+
+
+@app.errorhandler(500)
+def internal_server_error_page(_error):
+    return render_template("errors/500.html"), _error.code
+
+
 # ---------- HELPER FUNCTIONS ----------
 def log_action(action):
     """Logs user actions into the audit_logs table."""
@@ -271,7 +293,10 @@ def get_pagination(total, per_page=10):
 
 # ---------- HMS WORKFLOW HELP CHAT ----------
 @app.route("/api/chat", methods=["POST"])
-@role_required("admin", "receptionist")
+@role_required(
+    "admin", "doctor", "receptionist", "pharmacist", "labtech",
+    "accountant", "branch_manager", "hr_manager", "procurement_officer",
+)
 def api_chat():
     started_at = time.monotonic()
 
@@ -414,24 +439,54 @@ def api_chat():
 
 # ---------- HOME / DASHBOARD ----------
 @app.route("/")
-@role_required(
-    'admin', 'doctor', 'receptionist', 'pharmacist', 'labtech', 'patient',
-    'accountant', 'hr_manager', 'procurement_officer', 'branch_manager',
-)
 def index():
-    if session.get('role') == 'accountant':
-        return redirect(url_for('finance.dashboard'))
-    if session.get('role') == 'branch_manager':
-        return redirect(url_for('branches.index'))
-    if session.get("role") == "hr_manager":
-        return redirect(url_for("hr.dashboard"))
-    if session.get("role") == "procurement_officer":
-        return redirect(url_for("procurement.dashboard"))
-    if session.get('role') == 'patient':
-        return redirect(url_for('patient_dashboard'))
-    if session.get('role') == 'doctor':
-        return redirect(url_for('doctor_dashboard'))
+    if session.get('user_id'):
+        dashboard_endpoints = {
+            'admin': 'admin_dashboard',
+            'doctor': 'doctor_dashboard',
+            'receptionist': 'staff_dashboard',
+            'pharmacist': 'staff_dashboard',
+            'labtech': 'staff_dashboard',
+            'patient': 'patient_dashboard',
+            'accountant': 'finance.dashboard',
+            'branch_manager': 'branches.index',
+            'hr_manager': 'hr.dashboard',
+            'procurement_officer': 'procurement.dashboard',
+        }
+        endpoint = dashboard_endpoints.get(session.get('role'))
+        if endpoint:
+            return redirect(url_for(endpoint))
+        return redirect(url_for('login'))
 
+    return render_template('landing.html', demo_accounts=_configured_landing_demo_accounts())
+
+
+def _configured_landing_demo_accounts():
+    if os.environ.get('VERCEL') or os.environ.get('HMS_SHOW_DEMO_ACCOUNTS', '').strip().lower() != 'true':
+        return []
+
+    roles = (
+        ('Administrator', 'ADMIN'),
+        ('Doctor', 'DOCTOR'),
+        ('Receptionist', 'RECEPTIONIST'),
+        ('Pharmacist', 'PHARMACIST'),
+        ('Laboratory technician', 'LABTECH'),
+    )
+    accounts = []
+    for role, key in roles:
+        email = os.environ.get(f'HMS_DEMO_{key}_EMAIL', '').strip()
+        password = os.environ.get(f'HMS_DEMO_{key}_PASSWORD', '')
+        if not re.fullmatch(r'[^@\s]+@[^@\s]+\.[^@\s]+', email):
+            raise RuntimeError(f'HMS_DEMO_{key}_EMAIL must be a valid configured email address.')
+        if len(password) < 12:
+            raise RuntimeError(f'HMS_DEMO_{key}_PASSWORD must contain at least 12 characters.')
+        accounts.append({'role': role, 'email': email, 'password': password})
+    return accounts
+
+
+@app.route('/dashboard')
+@role_required('admin', 'receptionist', 'pharmacist', 'labtech')
+def staff_dashboard():
     conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
     cur.execute("SELECT COUNT(*) AS c FROM patients"); patients = cur.fetchone()['c']
     cur.execute("SELECT COUNT(*) AS c FROM doctors"); doctors = cur.fetchone()['c']
@@ -1391,18 +1446,217 @@ def submit_lab_result(test_id):
 
 
 # ---------- ADMIN DASHBOARD & LOGS ----------
+def _query_admin_dashboard_stats():
+    conn = get_db()
+    cur = conn.cursor(cursor_factory=RealDictCursor)
+    try:
+        cur.execute(
+            """SELECT
+                   COUNT(*) FILTER (
+                       WHERE appointment_date >= date_trunc('month', CURRENT_DATE)
+                         AND appointment_date < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
+                   ) AS current_count,
+                   COUNT(*) FILTER (
+                       WHERE appointment_date >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
+                         AND appointment_date < date_trunc('month', CURRENT_DATE)
+                   ) AS previous_count
+               FROM appointments"""
+        )
+        appointments = dict(cur.fetchone())
+
+        cur.execute(
+            """SELECT
+                   COUNT(*) FILTER (
+                       WHERE registration_date >= date_trunc('month', CURRENT_DATE)::date
+                         AND registration_date < (date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')::date
+                   ) AS current_count,
+                   COUNT(*) FILTER (
+                       WHERE registration_date >= (date_trunc('month', CURRENT_DATE) - INTERVAL '1 month')::date
+                         AND registration_date < date_trunc('month', CURRENT_DATE)::date
+                   ) AS previous_count
+               FROM patients"""
+        )
+        patients = dict(cur.fetchone())
+
+        cur.execute(
+            """SELECT
+                   COUNT(*) FILTER (
+                       WHERE test_date >= date_trunc('month', CURRENT_DATE)
+                         AND test_date < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
+                   ) AS current_count,
+                   COUNT(*) FILTER (
+                       WHERE test_date >= date_trunc('month', CURRENT_DATE) - INTERVAL '1 month'
+                         AND test_date < date_trunc('month', CURRENT_DATE)
+                   ) AS previous_count
+               FROM lab_tests"""
+        )
+        lab_tests = dict(cur.fetchone())
+
+        cur.execute(
+            """SELECT
+                   COALESCE(SUM(total_amount) FILTER (
+                       WHERE payment_status = 'Paid'
+                         AND bill_date >= date_trunc('month', CURRENT_DATE)::date
+                         AND bill_date < (date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')::date
+                   ), 0) AS current_total,
+                   COALESCE(SUM(total_amount) FILTER (
+                       WHERE payment_status = 'Paid'
+                         AND bill_date >= (date_trunc('month', CURRENT_DATE) - INTERVAL '1 month')::date
+                         AND bill_date < date_trunc('month', CURRENT_DATE)::date
+                   ), 0) AS previous_total
+               FROM billing"""
+        )
+        revenue = dict(cur.fetchone())
+
+        cur.execute(
+            """WITH month_series AS (
+                   SELECT generate_series(
+                       date_trunc('month', CURRENT_DATE) - INTERVAL '5 months',
+                       date_trunc('month', CURRENT_DATE),
+                       INTERVAL '1 month'
+                   )::date AS month_start
+               ),
+               visit_totals AS (
+                   SELECT date_trunc('month', visit_date)::date AS month_start, COUNT(*) AS visit_count
+                   FROM medical_records
+                   WHERE visit_date >= (date_trunc('month', CURRENT_DATE) - INTERVAL '5 months')::date
+                     AND visit_date < (date_trunc('month', CURRENT_DATE) + INTERVAL '1 month')::date
+                   GROUP BY date_trunc('month', visit_date)::date
+               )
+               SELECT TO_CHAR(month_series.month_start, 'Mon YYYY') AS month,
+                      COALESCE(visit_totals.visit_count, 0) AS visit_count
+               FROM month_series
+               LEFT JOIN visit_totals USING (month_start)
+               ORDER BY month_series.month_start"""
+        )
+        visit_data = [dict(row) for row in cur.fetchall()]
+
+        cur.execute(
+            """SELECT
+                   COUNT(*) FILTER (WHERE LOWER(COALESCE(status, '')) = 'occupied') AS occupied,
+                   COUNT(*) FILTER (WHERE LOWER(COALESCE(status, '')) = 'available') AS available,
+                   COUNT(*) FILTER (
+                       WHERE LOWER(COALESCE(status, '')) NOT IN ('occupied', 'available')
+                   ) AS other
+               FROM rooms"""
+        )
+        room_data = dict(cur.fetchone())
+
+        cur.execute(
+            """SELECT COALESCE(username, 'System') AS username,
+                      COALESCE(action, 'System event') AS action,
+                      COALESCE("timestamp", CURRENT_TIMESTAMP) AS occurred_at
+               FROM audit_logs
+               ORDER BY "timestamp" DESC NULLS LAST, log_id DESC
+               LIMIT 8"""
+        )
+        activity_data = [dict(row) for row in cur.fetchall()]
+
+        cur.execute(
+            """SELECT m.medicine_name, i.quantity, i.reorder_level
+               FROM inventory i
+               JOIN medicines m ON i.medicine_id = m.medicine_id
+               WHERE i.quantity < i.reorder_level
+               ORDER BY i.quantity ASC, m.medicine_name ASC
+               LIMIT 8"""
+        )
+        low_stock_data = [dict(row) for row in cur.fetchall()]
+    finally:
+        cur.close()
+        conn.close()
+
+    return {
+        "appointments": appointments,
+        "patients": patients,
+        "lab_tests": lab_tests,
+        "revenue": revenue,
+        "visit_data": visit_data,
+        "room_data": room_data,
+        "activity_data": activity_data,
+        "low_stock_data": low_stock_data,
+    }
+
+
+def _get_admin_dashboard_stats():
+    cache_key = "admin_dashboard_stats_v1"
+    stats = cache.get(cache_key)
+    if stats is None:
+        stats = _query_admin_dashboard_stats()
+        cache.set(cache_key, stats, timeout=60)
+    return stats
+
+
 @app.route('/admin/dashboard')
 @role_required('admin')
 def admin_dashboard():
-    conn = get_db(); cur = conn.cursor(cursor_factory=RealDictCursor)
-    cur.execute(
-        """SELECT m.medicine_name, i.quantity
-           FROM inventory i JOIN medicines m ON i.medicine_id = m.medicine_id
-           WHERE i.quantity < i.reorder_level"""
+    stats = _get_admin_dashboard_stats()
+    appointments = stats['appointments']
+    patients = stats['patients']
+    lab_tests = stats['lab_tests']
+    revenue = stats['revenue']
+    visit_data = stats['visit_data']
+    room_data = stats['room_data']
+    activity_data = stats['activity_data']
+    low_stock_data = stats['low_stock_data']
+
+    def month_over_month(current, previous):
+        current_value = float(current or 0)
+        previous_value = float(previous or 0)
+        if previous_value == 0:
+            if current_value == 0:
+                return {'direction': 'neutral', 'label': 'No change vs last month'}
+            return {'direction': 'up', 'label': 'New this month'}
+
+        change = (current_value - previous_value) / previous_value * 100
+        if change == 0:
+            return {'direction': 'neutral', 'label': 'No change vs last month'}
+        direction = 'up' if change > 0 else 'down'
+        return {
+            'direction': direction,
+            'label': f"{abs(change):.0f}% {'up' if change > 0 else 'down'} vs last month",
+        }
+
+    kpis = {
+        'appointments': {
+            'value': appointments['current_count'],
+            'trend': month_over_month(appointments['current_count'], appointments['previous_count']),
+        },
+        'patients': {
+            'value': patients['current_count'],
+            'trend': month_over_month(patients['current_count'], patients['previous_count']),
+        },
+        'lab_tests': {
+            'value': lab_tests['current_count'],
+            'trend': month_over_month(lab_tests['current_count'], lab_tests['previous_count']),
+        },
+        'revenue': {
+            'value': revenue['current_total'],
+            'trend': month_over_month(revenue['current_total'], revenue['previous_total']),
+        },
+    }
+    chart_data = {
+        'visit_labels': [row['month'] for row in visit_data],
+        'visit_counts': [row['visit_count'] for row in visit_data],
+        'room_counts': [
+            room_data['occupied'],
+            room_data['available'],
+            room_data['other'],
+        ],
+    }
+    return render_template(
+        'admin/dashboard.html',
+        kpis=kpis,
+        chart_data=chart_data,
+        room_data=room_data,
+        activity_data=activity_data,
+        low_stock_data=low_stock_data,
     )
-    low_stock_data = cur.fetchall()
-    cur.close(); conn.close()
-    return render_template('admin_dashboard.html', low_stock_data=low_stock_data)
+
+
+@app.route('/admin/components')
+@role_required('admin')
+def components_demo():
+    return render_template("components_demo.html")
 
 
 @app.route('/admin/analytics')

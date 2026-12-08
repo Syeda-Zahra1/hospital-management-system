@@ -1,3 +1,8 @@
+{% set chatbot_staff_roles = [
+  'admin', 'doctor', 'receptionist', 'pharmacist', 'labtech',
+  'accountant', 'branch_manager', 'hr_manager', 'procurement_officer'
+] %}
+{% set show_chatbot = session.get('role') in chatbot_staff_roles and config.get('CHATBOT_ENABLED') %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -5,17 +10,32 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}Hospital Management System{% endblock %}</title>
+  <script>
+    (function () {
+      var savedTheme = localStorage.getItem('hms-theme');
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      document.documentElement.dataset.theme = savedTheme === 'dark' || (!savedTheme && prefersDark) ? 'dark' : 'light';
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/design-system.css') }}">
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/layout.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/animations.css') }}">
+  {% if show_chatbot %}<link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">{% endif %}
+  {% block head_extra %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dark-mode.css') }}">
 </head>
 <body class="app-body">
-  {% macro sidebar_link(path, icon, label, active=False) %}
+  {% macro sidebar_link(path, icon, label, active=False, badge=None) %}
   <a href="{{ path }}" class="nav-link{% if active %} active{% endif %}" aria-label="{{ label }}" title="{{ label }}">
     <span class="nav-icon"><i data-lucide="{{ icon }}"></i></span>
     <span class="nav-label">{{ label }}</span>
+    {% if badge %}<span class="nav-badge">{{ badge }}</span>{% endif %}
   </a>
   {% endmacro %}
 
@@ -74,13 +94,16 @@
   {% if session.get('user_id') %}
   <div class="app-shell">
     <button class="sidebar-backdrop" type="button" aria-label="Close navigation" data-sidebar-close></button>
-    <aside class="sidebar">
+    <aside class="sidebar" id="app-sidebar" aria-label="Application sidebar">
       <div class="sidebar__brand">
-        <div class="brand-mark"><i data-lucide="heart-pulse"></i></div>
+          <a class="brand-mark" href="/" aria-label="HMS Care home"><i data-lucide="heart-pulse"></i></a>
         <div>
           <div class="brand-name">HMS</div>
           <div class="brand-subtitle">Care ERP</div>
         </div>
+          <button class="sidebar-collapse-button" type="button" aria-label="Collapse sidebar" aria-pressed="false" title="Collapse sidebar" data-sidebar-collapse>
+            <i data-lucide="panel-left-close" aria-hidden="true"></i>
+          </button>
       </div>
 
       {% set current_path = request.path %}
@@ -88,7 +111,7 @@
 
       {% if current_role == 'admin' %}
         {% set nav_items = [
-          ('/', 'layout-grid', 'Dashboard'),
+          ('/dashboard', 'layout-grid', 'Dashboard'),
           ('/patients', 'users', 'Patients'),
           ('/rooms', 'bed-double', 'Rooms'),
           ('/doctors', 'stethoscope', 'Doctors'),
@@ -99,7 +122,8 @@
           ('/lab', 'flask-conical', 'Laboratory'),
           ('/billing', 'receipt', 'Billing'),
           ('/staff', 'briefcase-business', 'Staff'),
-          ('/admin/dashboard', 'bar-chart-3', 'Admin Analytics'),
+          ('/admin/dashboard', 'bar-chart-3', 'Admin Dashboard'),
+          ('/admin/components', 'blocks', 'UI Components'),
           ('/admin/logs', 'clipboard-list', 'Audit Logs'),
           ('/admin/users', 'key-round', 'HMS User Passwords'),
           ('/admin/erp/users', 'users-round', 'ERP User Management'),
@@ -117,7 +141,7 @@
         ] %}
       {% elif current_role == 'receptionist' %}
         {% set nav_items = [
-          ('/', 'layout-grid', 'Dashboard'),
+          ('/dashboard', 'layout-grid', 'Dashboard'),
           ('/patients', 'users', 'Patients'),
           ('/rooms', 'bed-double', 'Rooms'),
           ('/doctors', 'stethoscope', 'Doctors'),
@@ -126,14 +150,14 @@
         ] %}
       {% elif current_role == 'pharmacist' %}
         {% set nav_items = [
-          ('/', 'layout-grid', 'Dashboard'),
+          ('/dashboard', 'layout-grid', 'Dashboard'),
           ('/doctors', 'stethoscope', 'Doctors'),
           ('/inventory', 'package', 'Inventory'),
           ('/pharmacy', 'pill', 'Pharmacy')
         ] %}
       {% elif current_role == 'labtech' %}
         {% set nav_items = [
-          ('/', 'layout-grid', 'Dashboard'),
+          ('/dashboard', 'layout-grid', 'Dashboard'),
           ('/doctors', 'stethoscope', 'Doctors'),
           ('/lab', 'flask-conical', 'Laboratory')
         ] %}
@@ -180,7 +204,11 @@
       {% endif %}
 
       <nav class="sidebar__nav" aria-label="Main navigation">
+        <div class="nav-section-label">Workspace</div>
         {% for item in nav_items %}
+          {% if current_role == 'admin' and loop.index == 12 %}
+        <div class="nav-section-label">Administration</div>
+          {% endif %}
           {% set active = current_path == item[0] or (current_role == 'accountant' and item[0] == '/finance' and current_path.startswith('/finance')) %}
           {{ sidebar_link(item[0], item[1], item[2], active) }}
         {% endfor %}
@@ -194,9 +222,10 @@
         <div class="nav-section-label">ERP workspace</div>
         {{ sidebar_link('/hr/', 'users-round', 'People & Payroll', current_path.startswith('/hr')) }}
         {{ sidebar_link('/procurement/', 'truck', 'Procurement', current_path.startswith('/procurement')) }}
-        {{ sidebar_link('/assets/', 'boxes', 'Asset Management', current_path.startswith('/assets')) }}
-        {{ sidebar_link('/reports/', 'chart-no-axes-combined', 'Reports & Insights', current_path.startswith('/reports')) }}
+        {{ sidebar_link('/assets/', 'boxes', 'Asset Management', current_path.startswith('/assets'), 'ERP') }}
+        {{ sidebar_link('/reports/', 'chart-no-axes-combined', 'Reports & Insights', current_path.startswith('/reports'), 'ERP') }}
         {% endif %}
+        <p class="sidebar-search-empty" role="status" data-sidebar-search-empty hidden>No pages match your search.</p>
       </nav>
 
       <div class="sidebar__footer">
@@ -236,38 +265,67 @@
             <span><small>Active branch</small><strong>{{ session.get('branch_name') }}</strong></span>
           </div>
           {% endif %}
-          <button class="icon-button" aria-label="Notifications">
-            <i data-lucide="bell"></i>
+          <button type="button" class="icon-button" aria-label="Notifications">
+            <i data-lucide="bell" aria-hidden="true"></i>
+          </button>
+          <label class="workspace-search">
+            <i data-lucide="search" aria-hidden="true"></i>
+            <span class="visually-hidden">Find a page in the workspace</span>
+            <input type="search" placeholder="Find a page..." autocomplete="off" aria-label="Find a page in the workspace" data-workspace-search>
+            <kbd aria-hidden="true">/</kbd>
+          </label>
+          <button type="button" class="icon-button theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false" data-theme-toggle>
+            <i data-lucide="moon" aria-hidden="true"></i>
           </button>
           <button type="button" class="icon-button" aria-label="Change password" title="Change password" data-modal-open="#changePasswordModal">
             <i data-lucide="key-round"></i>
           </button>
-          <div class="topbar__user-menu">
-            <div class="menu-avatar">{{ session.get('full_name', 'U')[:1] | upper }}</div>
-            <div>
-              <strong>{{ session.get('full_name', 'User') }}</strong>
-              <small>{{ session.get('role', 'User') | title }}</small>
+          <div class="user-menu-wrap" data-user-menu>
+            <button type="button" class="topbar__user-menu" aria-haspopup="true" aria-expanded="false" aria-controls="user-menu-dropdown" data-user-menu-toggle>
+              <span class="menu-avatar">{{ session.get('full_name', 'U')[:1] | upper }}</span>
+              <span class="topbar__user-details">
+                <strong>{{ session.get('full_name', 'User') }}</strong>
+                <small>{{ session.get('role', 'User') | title }}</small>
+              </span>
+              <i data-lucide="chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="user-menu-dropdown" id="user-menu-dropdown" role="menu" hidden>
+              <button type="button" role="menuitem" data-modal-open="#changePasswordModal"><i data-lucide="key-round" aria-hidden="true"></i> Change password</button>
+              <a href="/logout" role="menuitem"><i data-lucide="log-out" aria-hidden="true"></i> Sign out</a>
             </div>
-            <i data-lucide="chevron-down"></i>
           </div>
         </div>
       </header>
       {% endif %}
 
       <div class="content-panel">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+          {% if request.path != '/' %}
+          <a href="/">Home</a>
+          <i data-lucide="chevron-right" aria-hidden="true"></i>
+          <span aria-current="page">{{ self.page_title() | striptags | trim }}</span>
+          {% else %}
+          <span aria-current="page">{{ self.page_title() | striptags | trim }}</span>
+          {% endif %}
+        </nav>
+        <div class="toast-container" aria-live="polite" aria-relevant="additions">
         {% with messages = get_flashed_messages(with_categories=true) %}
           {% for cat, msg in messages %}
-            <div class="flash flash-{{ cat if cat in ['success', 'error'] else 'info' }}" role="status" data-toast>
+            <div class="flash flash-{{ cat if cat in ['success', 'error'] else 'info' }}" role="{{ 'alert' if cat == 'error' else 'status' }}" data-toast>
               <span>{{ msg }}</span>
               <button type="button" class="toast-close" aria-label="Dismiss notification" data-toast-close>&times;</button>
             </div>
           {% endfor %}
         {% endwith %}
+        </div>
         {% block content %}{% endblock %}
       </div>
     </main>
   </div>
   {% else %}
+  <button type="button" class="public-theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode" aria-pressed="false" data-theme-toggle>
+    <i data-lucide="moon" aria-hidden="true"></i>
+  </button>
   {% block auth_content %}{% endblock %}
   {% endif %}
 
@@ -301,143 +359,8 @@
   </div>
   {% endif %}
 
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      if (window.lucide) {
-        window.lucide.createIcons();
-      }
-
-      const sidebar = document.querySelector('.sidebar');
-      const menuButton = document.querySelector('[data-sidebar-open]');
-      const closeButton = document.querySelector('[data-sidebar-close]');
-      const closeSidebar = function () {
-        document.body.classList.remove('sidebar-open');
-        if (menuButton) {
-          menuButton.setAttribute('aria-expanded', 'false');
-          menuButton.setAttribute('aria-label', 'Open navigation');
-        }
-      };
-
-      if (menuButton && sidebar) {
-        menuButton.addEventListener('click', function () {
-          const isOpen = document.body.classList.toggle('sidebar-open');
-          menuButton.setAttribute('aria-expanded', String(isOpen));
-          menuButton.setAttribute('aria-label', isOpen ? 'Close navigation' : 'Open navigation');
-        });
-        if (closeButton) closeButton.addEventListener('click', closeSidebar);
-        sidebar.querySelectorAll('a').forEach(function (link) {
-          link.addEventListener('click', closeSidebar);
-        });
-        document.addEventListener('keydown', function (event) {
-          if (event.key === 'Escape') closeSidebar();
-        });
-      }
-
-      document.querySelectorAll('[data-toast]').forEach(function (toast) {
-        const dismiss = function () {
-          toast.classList.add('toast-dismiss');
-          window.setTimeout(function () { toast.remove(); }, 220);
-        };
-        const close = toast.querySelector('[data-toast-close]');
-        if (close) close.addEventListener('click', dismiss);
-        window.setTimeout(dismiss, 4000);
-      });
-
-      const dialog = document.querySelector('[data-confirm-dialog]');
-      const message = document.getElementById('confirm-message');
-      let pendingForm = null;
-      let previousFocus = null;
-
-      document.addEventListener('submit', function (event) {
-        const form = event.target;
-        if (form instanceof HTMLFormElement && form.dataset.confirm && !form.dataset.confirmed) {
-          event.preventDefault();
-          pendingForm = form;
-          previousFocus = document.activeElement;
-          message.textContent = form.dataset.confirm;
-          dialog.hidden = false;
-          dialog.querySelector('[data-confirm-cancel]').focus();
-        }
-      });
-
-      if (dialog) {
-        const cancel = function () {
-          dialog.hidden = true;
-          pendingForm = null;
-          if (previousFocus) previousFocus.focus();
-        };
-        dialog.querySelector('[data-confirm-cancel]').addEventListener('click', cancel);
-        dialog.addEventListener('click', function (event) {
-          if (event.target === dialog) cancel();
-        });
-        dialog.querySelector('[data-confirm-accept]').addEventListener('click', function () {
-          if (pendingForm) {
-            pendingForm.dataset.confirmed = 'true';
-            pendingForm.requestSubmit();
-          }
-          dialog.hidden = true;
-        });
-        document.addEventListener('keydown', function (event) {
-          if (event.key === 'Escape' && !dialog.hidden) cancel();
-        });
-      }
-
-      document.querySelectorAll('form[data-loading]').forEach(function (form) {
-        form.addEventListener('submit', function () {
-          const submit = form.querySelector('button[type="submit"]');
-          if (submit && form.reportValidity()) {
-            submit.disabled = true;
-            const spinner = submit.querySelector('.spinner');
-            if (spinner) spinner.hidden = false;
-            else submit.insertAdjacentHTML('afterbegin', '<span class="spinner" aria-hidden="true"></span>');
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-table-search]').forEach(function (input) {
-        input.addEventListener('input', function () {
-          const table = document.querySelector(input.dataset.tableSearch);
-          if (!table) return;
-          const query = input.value.toLowerCase();
-          table.querySelectorAll('tbody tr').forEach(function (row) {
-            row.hidden = !row.textContent.toLowerCase().includes(query);
-          });
-        });
-      });
-
-      document.querySelectorAll('[data-modal-open]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          const modal = document.querySelector(button.dataset.modalOpen);
-          if (modal) {
-            modal.hidden = false;
-            const firstField = modal.querySelector('input, select, textarea, button');
-            if (firstField) firstField.focus();
-          }
-        });
-      });
-
-      document.querySelectorAll('[data-modal-close]').forEach(function (button) {
-        button.addEventListener('click', function () {
-          const modal = button.closest('[data-modal]');
-          if (modal) modal.hidden = true;
-        });
-      });
-
-      document.querySelectorAll('[data-modal]').forEach(function (modal) {
-        modal.addEventListener('click', function (event) {
-          if (event.target === modal) modal.hidden = true;
-        });
-      });
-
-      document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape') {
-          document.querySelectorAll('[data-modal]:not([hidden])').forEach(function (modal) {
-            modal.hidden = true;
-          });
-        }
-      });
-    });
-  </script>
+  {% block page_scripts %}{% endblock %}
+  <script src="{{ url_for('static', filename='js/layout.js') }}" defer></script>
   {% include "_chatbot_widget.html" %}
 </body>
 </html>

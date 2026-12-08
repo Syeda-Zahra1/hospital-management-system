@@ -17,7 +17,8 @@ A Flask and PostgreSQL web application for common hospital administration workfl
 - Asset management: branch asset register, maintenance history, assignments, and straight-line depreciation estimates.
 - ERP user administration: staff accounts, admin password resets, session revocation, and module read/write permissions.
 - Reports: date-filtered branch dashboards, general P&L summaries, doctor activity and inventory-level exports to CSV.
-- Optional HMS workflow help chatbot for administrators and receptionists. It is disabled until a Groq API key is configured.
+- Optional HMS workflow help chatbot for staff. It is disabled until a Groq API key is configured.
+- Admin-only UI component showcase at `/admin/components`, including interactive table, form, modal, toast, skeleton, and spinner examples.
 
 The chatbot is for general HMS workflow guidance only. Do not enter patient information or use it for medical advice. See [SECURITY_CHATBOT.md](SECURITY_CHATBOT.md) before enabling it.
 
@@ -46,10 +47,12 @@ hospital_management/
 │   └── user_mgmt.py
 ├── chatbot_kb.py
 ├── setup_users.py
+├── seed_demo_data.py
 ├── requirements.txt
 ├── database/
 │   ├── SCHEMA_HMS_ERP.sql
 │   ├── INDEX_HMS_ERP.sql
+│   ├── DASHBOARD_PERFORMANCE_INDEXES.sql
 │   ├── TRIGGER_HMS_ERP.sql
 │   ├── INSERTING_HMS.sql
 │   ├── VIEWS_HMS.sql
@@ -117,7 +120,8 @@ For a new ERP test database, create an empty PostgreSQL database and run these s
 
 1. `database/SCHEMA_HMS_ERP.sql`
 2. `database/INDEX_HMS_ERP.sql`
-3. `database/TRIGGER_HMS_ERP.sql`
+3. `database/DASHBOARD_PERFORMANCE_INDEXES.sql`
+4. `database/TRIGGER_HMS_ERP.sql`
 
 The ERP schema includes the existing hospital tables plus the new ERP tables and roles. Create a branch in the app, then grant branch access to each staff user who needs the branch-scoped finance workspace.
 
@@ -131,6 +135,14 @@ Optional scripts:
 - `VIEWS_HMS.sql` and `TESTING_HMS.sql` provide optional views and database testing queries. Review their table dependencies before applying them.
 
 The `setup_users.py` script can create or refresh demo staff accounts. It is disabled by default and requires `HMS_ALLOW_DEMO_USERS=true` plus a unique password of at least 12 characters for each `HMS_DEMO_PASSWORD_*` setting in `.env.example`. Enable it only against a local/test database. It resets those demo account passwords and revokes their active sessions; never use demo accounts or passwords in production.
+
+`seed_demo_data.py` creates one demo branch and the requested linked dataset (5 users, 10 departments, 15 doctors, 50 patients, 100 appointments, 30 medical records, 40 prescriptions, 20 medicines, 20 inventory rows, 15 lab tests, 10 rooms, and 60 bills). The script is disabled unless both `HMS_ALLOW_DEMO_DATA=true` and `HMS_DEMO_DATA_CONFIRM=seed-local-test-database` are set, refuses to run on Vercel or in production, and refuses to duplicate its demo branch or usernames. It uses synthetic training-only records and hashes the login passwords.
+
+⚠️ SECURITY: all five seeded users share the deliberately weak password `demo123`. Use only in an isolated local/test database; never use these accounts in production or with real patient data. To run it, first verify `DATABASE_URL` points to the intended test database, then set the two opt-in variables and run `python seed_demo_data.py`. Demo usernames are `demo_admin`, `demo_doctor`, `demo_receptionist`, `demo_pharmacist`, and `demo_labtech`.
+
+The public landing page hides demo credentials by default and always hides them on Vercel. To display five configured role accounts in a local/test environment, set `HMS_SHOW_DEMO_ACCOUNTS=true` and provide `HMS_DEMO_{ADMIN,DOCTOR,RECEPTIONIST,PHARMACIST,LABTECH}_{EMAIL,PASSWORD}` values matching existing test users. Each password must be at least 12 characters. Never enable this on a public deployment or use production accounts; the credentials are rendered in the page for anyone who can access that local/test instance.
+
+The admin dashboard caches aggregate statistics in process memory for 60 seconds. In multi-worker or serverless deployments, each worker/instance has its own cache; no rendered page, session data, or CSRF token is cached.
 
 ### ERP workflow notes
 
